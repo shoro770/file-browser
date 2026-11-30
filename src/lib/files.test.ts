@@ -5,10 +5,23 @@ const dir = (name: string) => ({ name, isDirectory: true })
 const file = (name: string) => ({ name, isDirectory: false })
 
 describe('compareFileItems', () => {
-  it('lists folders first, then natural case-insensitive order', () => {
-    const items = [file('b.txt'), dir('Zeta'), file('a10'), file('a2'), dir('alpha')]
-    const names = [...items].sort(compareFileItems).map((item) => item.name)
-    expect(names).toEqual(['alpha', 'Zeta', 'a2', 'a10', 'b.txt'])
+  const sortedNames = (items: ReturnType<typeof dir>[]) =>
+    [...items].sort(compareFileItems).map((item) => item.name)
+
+  it('lists every folder before any file, including when hidden dot-files are present', () => {
+    const items = [file('a.txt'), dir('Zeta'), file('b.txt'), dir('.git'), dir('alpha'), file('.env')]
+    expect(
+      sortedNames(items),
+      'Folders-first rule broken: a file was sorted ahead of a folder. compareFileItems must return -1 when only `a` is a directory and 1 when only `b` is, for every name.',
+    ).toEqual(['.git', 'alpha', 'Zeta', '.env', 'a.txt', 'b.txt'])
+  })
+
+  it('orders names naturally and case-insensitively within folders and within files', () => {
+    const items = [file('b.txt'), file('a10'), file('a2'), dir('Zeta'), dir('alpha')]
+    expect(
+      sortedNames(items),
+      'Name-order rule broken: within each group names must sort case-insensitively with numbers by value (a2 before a10, alpha before Zeta).',
+    ).toEqual(['alpha', 'Zeta', 'a2', 'a10', 'b.txt'])
   })
 })
 
