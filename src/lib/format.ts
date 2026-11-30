@@ -90,3 +90,17 @@ export function describeContents(folderCount: number, fileCount: number): string
   if (fileCount > 0) parts.push(`${fileCount} ${fileCount === 1 ? 'file' : 'files'}`)
   return parts.length === 0 ? 'Empty' : parts.join(', ')
 }
+
+/**
+ * Summarises how many items a filtered list shows.
+ *
+ * @param shown - Number of items left after filtering.
+ * @param total - Number of items before filtering.
+ * @returns `"No items"` when the list is empty, the plain total (`"1 item"`, `"10 items"`)
+ *   when nothing is hidden, otherwise e.g. `"3 of 10 items"`.
+ */
+export function describeFilteredCount(shown: number, total: number): string {
+  if (total === 0) return 'No items'
+  const noun = total === 1 ? 'item' : 'items'
+  return shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`
+}
